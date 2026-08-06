@@ -1,22 +1,20 @@
 import "./App.css";
 import { Route, Routes } from "react-router";
-import { HomePage } from './pages/HomePage';
-import { Transaction } from './pages/transactions';
 import { HomePage } from "./pages/HomePage";
+import { Transaction } from "./pages/transactions";
 import { Login } from "./pages/login";
 import { Signup } from "./pages/signup";
+import { Reports } from "./pages/reports";
 
 function App() {
   return (
-  <Routes>
-   <Route path="/" element={<HomePage />} />
-   <Route path="/transactions" element={<Transaction />} />
-   </Routes>
-  )
     <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/transactions" element={<Transaction />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/reports" element={<Reports />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Signup />} />
-      <Route path="/" element={<HomePage />} />
     </Routes>
   );
 }
