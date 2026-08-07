@@ -21,15 +21,19 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { Gem } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export function Signup() {
+  const navigate = useNavigate();
+
   const mutation = useMutation({
     mutationFn: signup,
     onSuccess: (data) => {
       toast.add({
         title: data?.message,
       });
+
+      navigate("/login");
     },
     onError: (error) => {
       console.log(error?.response?.data);
