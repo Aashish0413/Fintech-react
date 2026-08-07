@@ -5,12 +5,14 @@ import { Transaction } from "./pages/transactions";
 import { Login } from "./pages/login";
 import { Signup } from "./pages/signup";
 import { Reports } from "./pages/reports";
+import { Settings } from "./pages/settings";
 
 function App() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/transactions" element={<Transaction />} />
+      <Route path="/settings" element={<Settings />} />
       <Route path="/login" element={<Login />} />
       <Route path="/reports" element={<Reports />} />
       <Route path="/login" element={<Login />} />
