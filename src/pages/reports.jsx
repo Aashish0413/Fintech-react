@@ -1,6 +1,5 @@
+import { useState, useMemo } from "react";
 import { Sidebar } from "@/components/sidebar";
-import { Button } from "@/components/ui/button";
-
 
 import {
   ResponsiveContainer,
@@ -16,88 +15,189 @@ import {
 } from "recharts";
 
 export function Reports() {
-  const data = [
-    { month: "Jan", income: 5200, expense: 5100 },
-    { month: "Feb", income: 4900, expense: 4900 },
-    { month: "Mar", income: 6100, expense: 5600 },
-    { month: "Apr", income: 4700, expense: 5000 },
-    { month: "May", income: 6800, expense: 6200 },
-    { month: "Jun", income: 5900, expense: 5700 },
-    { month: "Jul", income: 6400, expense: 5800 },
-    { month: "Aug", income: 6100, expense: 5700 },
-  ];
+  // Sample data for now — your backend teammate will replace this
+  // with: const [transactions, setTransactions] = useState([]);
+  // then fetch("/api/transactions") in a useEffect. Nothing else
+  // below needs to change when that happens.
+  const [transactions] = useState([
+    {
+      id: 1,
+      title: "Salary",
+      category: "Income",
+      date: "2026-08-05",
+      amount: 2500,
+      type: "income",
+    },
+    {
+      id: 2,
+      title: "Grocery Shopping",
+      category: "Food",
+      date: "2026-08-04",
+      amount: 78.5,
+      type: "expense",
+    },
+    {
+      id: 3,
+      title: "Netflix",
+      category: "Entertainment",
+      date: "2026-07-16",
+      amount: 14.99,
+      type: "expense",
+    },
+    {
+      id: 4,
+      title: "Electricity Bill",
+      category: "Utilities",
+      date: "2026-07-15",
+      amount: 95,
+      type: "expense",
+    },
+    {
+      id: 5,
+      title: "Freelance Payment",
+      category: "Income",
+      date: "2026-07-10",
+      amount: 600,
+      type: "income",
+    },
+  ]);
 
-  const linedata = [
-    { month: "Jan", amount: 1300 },
-    { month: "Feb", amount: 800 },
-    { month: "Mar", amount: 2100 },
-    { month: "Apr", amount: 300 },
-    { month: "May", amount: 2100 },
-    { month: "Jun", amount: 1800 },
-    { month: "Jul", amount: 1300 },
-    { month: "Aug", amount: 3600 },
-  ];
+  // Total income: sum of all "income" type transactions
+  const totalIncome = useMemo(() => {
+    return transactions
+      .filter((item) => item.type === "income")
+      .reduce((total, item) => total + Number(item.amount), 0);
+  }, [transactions]);
+
+  // Total expense: sum of all "expense" type transactions
+  const totalExpense = useMemo(() => {
+    return transactions
+      .filter((item) => item.type === "expense")
+      .reduce((total, item) => total + Number(item.amount), 0);
+  }, [transactions]);
+
+  // Balance: income minus expense
+  const balance = totalIncome - totalExpense;
+
+  // Average monthly income: groups income by month, then averages
+  const averageMonthlyIncome = useMemo(() => {
+    const monthlyIncome = {};
+
+    transactions
+      .filter((item) => item.type === "income")
+      .forEach((item) => {
+        const month = new Date(item.date).toLocaleString("en-US", {
+          month: "short",
+          year: "numeric",
+        });
+        monthlyIncome[month] = (monthlyIncome[month] || 0) + Number(item.amount);
+      });
+
+    const values = Object.values(monthlyIncome);
+    if (values.length === 0) return 0;
+
+    return values.reduce((total, amount) => total + amount, 0) / values.length;
+  }, [transactions]);
+
+  // Cash flow chart data: income + expense grouped by month, in date order
+  const monthlyData = useMemo(() => {
+    const months = {};
+
+    transactions.forEach((item) => {
+      const date = new Date(item.date);
+      const key = `${date.getFullYear()}-${date.getMonth()}`;
+      const label = date.toLocaleString("en-US", { month: "short" });
+
+      if (!months[key]) {
+        months[key] = { key, month: label, income: 0, expense: 0 };
+      }
+
+      if (item.type === "income") months[key].income += Number(item.amount);
+      if (item.type === "expense") months[key].expense += Number(item.amount);
+    });
+
+    return Object.values(months).sort((a, b) => (a.key > b.key ? 1 : -1));
+  }, [transactions]);
+
+  // Expense trend chart data: expenses grouped by month, in date order
+  const expenseTrend = useMemo(() => {
+    const months = {};
+
+    transactions
+      .filter((item) => item.type === "expense")
+      .forEach((item) => {
+        const date = new Date(item.date);
+        const key = `${date.getFullYear()}-${date.getMonth()}`;
+        const label = date.toLocaleString("en-US", { month: "short" });
+
+        if (!months[key]) {
+          months[key] = { key, month: label, amount: 0 };
+        }
+        months[key].amount += Number(item.amount);
+      });
+
+    return Object.values(months).sort((a, b) => (a.key > b.key ? 1 : -1));
+  }, [transactions]);
+
   return (
-    <div className="bg-white  rounded-xl flex-1 p-6 ml-64">
+    <div className="bg-white rounded-xl flex-1 p-6 ml-64">
       <Sidebar />
 
-      <div className="flex items-center justify-between p-1 border-b ">
+      {/* PAGE HEADER */}
+      <div className="flex items-center justify-between p-1 border-b">
         <div>
           <h2 className="text-xl font-semibold">Reports</h2>
-          <p className="text-sm text-muted-foreground">See your Report</p>
+          <p className="text-sm text-muted-foreground">
+            Analyze your income and expenses
+          </p>
         </div>
       </div>
 
       <div className="space-y-6">
-        <div className=" mt-4 flex gap-1 rounded-lg p-1 w-fit bg-gray-400">
-          <Button>Overview</Button>
-          <Button>Categories</Button>
-        </div>
+        {/* SUMMARY CARDS */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className=" border rounded-xl p-4">
+          <div className="border rounded-xl p-4">
             <p className="text-xs text-muted-foreground mb-1">
               Average Monthly Income
             </p>
             <p className="text-xl font-semibold font-mono text-emerald-500">
-              {" "}
-              $5,5500.50
+              ${averageMonthlyIncome.toFixed(2)}
             </p>
           </div>
-          <div className=" border rounded-xl p-4">
-            <p className="text-xs text-muted-foreground mb-1">
-              Average Monthly Income
-            </p>
+
+          <div className="border rounded-xl p-4">
+            <p className="text-xs text-muted-foreground mb-1">Total Income</p>
             <p className="text-xl font-semibold font-mono text-emerald-500">
-              {" "}
-              $5,5500.50
+              ${totalIncome.toFixed(2)}
             </p>
           </div>
-          <div className=" border rounded-xl p-4">
-            <p className="text-xs text-muted-foreground mb-1">
-              Average Monthly Income
-            </p>
-            <p className="text-xl font-semibold font-mono text-emerald-500">
-              {" "}
-              $5,5500.50
+
+          <div className="border rounded-xl p-4">
+            <p className="text-xs text-muted-foreground mb-1">Total Expenses</p>
+            <p className="text-xl font-semibold font-mono text-red-500">
+              ${totalExpense.toFixed(2)}
             </p>
           </div>
-          <div className=" border rounded-xl p-4">
-            <p className="text-xs text-muted-foreground mb-1">
-              Average Monthly Income
-            </p>
-            <p className="text-xl font-semibold font-mono text-emerald-500">
-              {" "}
-              $5,5500.50
+
+          <div className="border rounded-xl p-4">
+            <p className="text-xs text-muted-foreground mb-1">Current Balance</p>
+            <p
+              className={`text-xl font-semibold font-mono ${
+                balance >= 0 ? "text-emerald-500" : "text-red-500"
+              }`}
+            >
+              ${balance.toFixed(2)}
             </p>
           </div>
         </div>
 
-        <div className=" bg-white border rounded-xl p-6">
+        {/* CASH FLOW CHART */}
+        <div className="bg-white border rounded-xl p-6">
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="font-semibold text-lg">Cash Flow</h2>
               <p className="text-sm text-muted-foreground">
-                Income vs Expenses - Last 8 Months
+                Income vs Expenses
               </p>
             </div>
 
@@ -106,7 +206,6 @@ export function Reports() {
                 <span className="w-3 h-3 rounded-full bg-green-500"></span>
                 <span>Income</span>
               </div>
-
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full bg-blue-500"></span>
                 <span>Expenses</span>
@@ -116,86 +215,65 @@ export function Reports() {
 
           <div className="h-80">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data}>
+              <BarChart data={monthlyData}>
                 <CartesianGrid strokeDasharray="3 3" />
-
                 <XAxis dataKey="month" />
-
                 <YAxis />
-
                 <Tooltip />
-
                 <Legend />
-
-                <Bar dataKey="income" fill="#22c55e" radius={[6, 6, 0, 0]} />
-
-                <Bar dataKey="expense" fill="#6366f1" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="income" name="Income" fill="#22c55e" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="expense" name="Expenses" fill="#6366f1" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className=" bg-white border rounded-xl p-6">
+        {/* EXPENSE TREND CHART */}
+        <div className="bg-white border rounded-xl p-6">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="font-semibold text-lg">Cash Flow</h2>
+              <h2 className="font-semibold text-lg">Expense Trend</h2>
               <p className="text-sm text-muted-foreground">
-                Income vs Expenses - Last 8 Months
+                Monthly expense trend
               </p>
-            </div>
-
-            <div className="flex items-center gap-5 text-sm">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-green-500"></span>
-                <span>Income</span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-blue-500"></span>
-                <span>Expenses</span>
-              </div>
             </div>
           </div>
 
-         <div className="h-80">
-  <ResponsiveContainer width="100%" height="100%">
-    <AreaChart data={linedata}>
-      <CartesianGrid
-        strokeDasharray="4 4"
-        vertical={true}
-        horizontal={true}
-      />
-
-      <XAxis
-        dataKey="month"
-        axisLine={false}
-        tickLine={false}
-      />
-
-      <YAxis
-        axisLine={false}
-        tickLine={false}
-        tickFormatter={(value) => `$${value / 1000}k`}
-      />
-
-      <Tooltip />
-
-      <Area
-        type="monotone"
-        dataKey="amount"
-        stroke="#6366f1"
-        strokeWidth={3}
-        fill="#6366f1"
-        fillOpacity={0.15}
-      />
-    </AreaChart>
-  </ResponsiveContainer>
-</div>
+          <div className="h-80">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={expenseTrend}>
+                <CartesianGrid strokeDasharray="4 4" vertical horizontal />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(value) => `$${value / 1000}k`}
+                />
+                <Tooltip />
+                <Area
+                  type="monotone"
+                  dataKey="amount"
+                  name="Expenses"
+                  stroke="#6366f1"
+                  strokeWidth={3}
+                  fill="#6366f1"
+                  fillOpacity={0.15}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
         </div>
+
+        {/* EMPTY STATE */}
+        {transactions.length === 0 && (
+          <div className="border rounded-xl p-8 text-center">
+            <p className="font-medium">No transaction data available</p>
+            <p className="text-sm text-muted-foreground mt-1">
+              Reports will appear here once transactions are added.
+            </p>
+          </div>
+        )}
       </div>
-
-
-      
     </div>
   );
 }
