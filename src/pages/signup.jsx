@@ -1,3 +1,4 @@
+import { signup } from "@/api/authApi";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -14,13 +15,30 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { toast } from "@/components/ui/toast";
 import { registerSchema } from "@/schemas/authSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
 import { Gem } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
 
 export function Signup() {
+  const mutation = useMutation({
+    mutationFn: signup,
+    onSuccess: (data) => {
+      toast.add({
+        title: data?.message,
+      });
+    },
+    onError: (error) => {
+      console.log(error?.response?.data);
+      toast.add({
+        title: error?.response?.data?.message || "Something went wrong",
+      });
+    },
+  });
+
   const {
     register,
     handleSubmit,
@@ -34,11 +52,7 @@ export function Signup() {
     resolver: zodResolver(registerSchema),
   });
 
-  const onSubmit = (data) => {
-    console.log(
-      `fullName: ${data.fullName}, email: ${data.email}, password: ${data.password}`,
-    );
-  };
+  const onSubmit = (data) => mutation.mutate(data);
 
   return (
     <main className="flex min-h-svh w-full items-center justify-center p-6 md:p-10 bg-zinc-100 shadow-lg">

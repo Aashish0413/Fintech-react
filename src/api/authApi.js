@@ -5,7 +5,7 @@ export const login = async (data) => {
   return res?.data;
 };
 
-export const register = async (data) => {
+export const signup = async (data) => {
   const res = await axios.post("/api/auth/register", data);
   return res?.data;
 };
